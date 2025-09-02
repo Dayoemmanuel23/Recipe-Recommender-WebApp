@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe Recommender - Presentation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .slides-container {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            margin-bottom: 30px;
+            padding: 10px 0;
+            scrollbar-width: none;
+        }
+        
+        .slides-container::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .slide {
+            flex: 0 0 auto;
+            width: 100%;
+            scroll-snap-align: start;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-right: 20px;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .slide-number {
+            font-size: 0.9rem;
+            color: #4CAF50;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .slide-title {
+            font-size: 1.8rem;
+            color: #2E7D32;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #E8F5E9;
+        }
+        
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .slide-body {
+            margin-bottom: 20px;
+            flex: 1;
+        }
+        
+        .slide-img {
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .feature {
+            background: #E8F5E9;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .feature i {
+            font-size: 2rem;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+        
+        .tech-stack {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .tech-item {
+            text-align: center;
+            margin: 10px;
+            padding: 15px;
+            background: #F1F8E9;
+            border-radius: 10px;
+            width: 120px;
+        }
+        
+        .tech-item i {
+            font-size: 2.5rem;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .nav-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin: 0 10px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nav-btn:hover {
+            background: #2E7D32;
+            transform: translateY(-2px);
+        }
+        
+        .nav-btn:active {
+            transform: translateY(0);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #E8F5E9;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: #4CAF50;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .slide-indicators {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .indicator {
+            width: 12px;
+            height: 12px;
+            background: #C8E6C9;
+            border-radius: 50%;
+            margin: 0 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .indicator.active {
+            background: #4CAF50;
+            transform: scale(1.2);
+        }
+        
+        @media (max-width: 768px) {
+            .slide {
+                padding: 20px;
+            }
+            
+            .slide-title {
+                font-size: 1.5rem;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+            
+            .tech-stack {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Recipe Recommender</h1>
+            <p class="subtitle">Supporting Sustainable Development Goal 2: Zero Hunger</p>
+        </header>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <div class="slides-container" id="slides-container">
+            <!-- Slide 1: Title Slide -->
+            <div class="slide active">
+                <div class="slide-number">Slide 1 of 10</div>
+                <h2 class="slide-title">Recipe Recommender</h2>
+                <div class="slide-content">
+                    <div class="slide-body">
+                        <p>A web application that helps users discover recipes based on ingredients they have available, reducing food waste and supporting SDG 2: Zero Hunger.</p>
+                        <img src="https://placehold.co/800x400/4CAF50/white?text=Recipe+Recommender" alt="Recipe Recommender" class="slide-img">
+                    </div>
+                    <div class="features">
+                        <div class="feature">
+                            <i class="fas fa-utensils"></i>
+                            <h3>AI-Powered Recipes</h3>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-mobile-alt"></i>
+                            <h3>Responsive Design</h3>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-lock"></i>
+                            <h3>Secure Payments</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 2: Problem Statement -->
+            <div class="slide">
+                <div class="slide-number">Slide 2 of 10</div>
+                <h2 class="slide-title">Problem Statement</h2>
+                <div class="slide-content">
+                    <div class="slide-body">
+                        <p>Food waste is a significant global issue, with approximately 1.3 billion tons of food wasted annually worldwide.</p>
+                        <img src="https://placehold.co/800x400/FF9800/white?text=Reducing+Food+Waste" alt="Food Waste" class="slide-img">
+                        <ul>
+                            <li>Many people struggle to utilize ingredients they already have</li>
+                            <li>Lack of knowledge about diverse recipes leads to repetitive meals</li>
+                            <li>Food waste contributes to hunger and environmental issues</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 3: Solution -->
+            <div class="slide">
+                <div class="slide-number">Slide 3 of 10</div>
+                <h2 class="slide-title">Our Solution</h2>
+                <div class="slide-content">
+                    <div class="slide-body">
+                        <p>Recipe Recommender helps users make the most of their available ingredients through AI-powered recipe suggestions.</p>
+                        <img src="https://placehold.co/800x400/4CAF50/white?text=AI+Powered+Solutions" alt="AI Solution" class="slide-img">
+                        <div class="features">
+                            <div class="feature">
+                                <i class="fas fa-search"></i>
+                                <h3>Ingredient Matching</h3>
+                                <p>Find recipes based on ingredients you have</p>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-brain"></i>
+                                <h3>AI Suggestions</h3>
+                                <p>OpenAI generates personalized recipes</p>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-seedling"></i>
+                                <h3>Reduce Waste</h3>
+                                <p>Help achieve SDG 2: Zero Hunger</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 4: How It Works -->
+            <div class="slide">
+                <div class="slide-number">Slide 4 of 10</div>
+                <h2 class="slide-title">How It Works</h2>
+                <div class="slide-content">
+                    <div class="slide-body">
+                        <ol>
+                            <li>User selects available ingredients</li>
+                            <li>System sends query to OpenAI API</li>
+                            <li>AI generates personalized recipe suggestions</li>
+                            <li>Results are saved to MySQL database</li>
+                            <li>Recipes displayed as clickable cards</li>
+                            <li>User can purchase full recipes via Paga</li>
+                        </ol>
+                        <img src="https://placehold.co/800x300/2196F3/white?text=User+Flow+Diagram" alt="How It Works" class="slide-img">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 5: Technology Stack -->
+            <div class="slide">
+                <div class="slide-number">Slide 5 of 10</div>
+                <h2 class="slide-title">Technology Stack</h2>
+                <div class="slide-content">
+                    <div class="slide-body">
+                        <div class="tech-stack">
+                            <div class="tech-item">
+                                <i class="fab fa-html5"></i>
+                                <p>HTML5</p>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fab fa-css3-alt"></i>
+                                <p>CSS3</p>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fab fa-js"></i>
+                                <p>JavaScript</p>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fab fa-python"></i>
+                                <p>Python</p>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-database"></i>
+                                <p>MySQL</p>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-robot"></i>
+                                <p>OpenAI API</p>
+                            </div>
+                        </div>
+                        <img src="https://placehold.co/800x300/009688/white?text=Architecture+Diagram" alt="Tech Stack" class="slide-img">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 6: Key Features -->
+            <div class="slide">
+                <div class="slide-number">Slide 6 of 10</div>
+                <h2 class="slide-title">Key Features</h2>
+                <div class="slide-content">
+                    <div class="slide-body">
+                        <div class="features">
+                            <div class="feature">
+                                <i class="fas fa-list-alt"></i>
+                                <h3>Ingredient Selection</h3>
+                                <p>Easy addition and removal of ingredients</p>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-images"></i>
+                                <h3>Recipe Cards</h3>
+                                <p>Beautiful display with images</p>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <h3>Paga Integration</h3>
+                                <p>Seamless payment processing</p>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-mobile-alt"></i>
+                                <h3>Responsive Design</h3>
+                                <p>Works on all devices</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 7: Paga Payment Integration -->
+            <div class="slide">
+                <div class="slide-number">Slide 7 of 10</div>
+                <h2 class="slide-title">Paga Payment Integration</h2>
+                <div class="slide-content">
+                    <div class="slide-body">
+                        <p>Secure monetization through Paga's payment gateway:</p>
+                        <ul>
+                            <li>Mobile payments (USSD)</li>
+                            <li>Web payments (redirect to Paga checkout)</li>
+                            <li>Payment status verification</li>
+                            <li>Secure transaction processing</li>
+                        </ul>
+                        <img src="https://placehold.co/800x300/7c21ff/white?text=Paga+Payment+Gateway" alt="Paga Integration" class="slide-img">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 8: Database Design -->
+            <div class="slide">
+                <div class="slide-number">Slide 8 of 10</div>
+                <h2 class="slide-title">Database Design</h2>
+                <div class="slide-content">
+                    <div class="slide-body">
+                        <p>MySQL database with two main tables:</p>
+                        <div class="features">
+                            <div class="feature">
+                                <i class="fas fa-table"></i>
+                                <h3>Recipes Table</h3>
+                                <p>Stores recipe details, ingredients, and instructions</p>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-money-bill"></i>
+                                <h3>Payments Table</h3>
+                                <p>Manages transaction records and status</p>
+                            </div>
+                        </div>
+                        <img src="https://placehold.co/800x300/607D8B/white?text=Database+Schema" alt="Database Design" class="slide-img">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 9: Impact on SDG 2 -->
+            <div class="slide">
+                <div class="slide-number">Slide 9 of 10</div>
+                <h2 class="slide-title">Impact on SDG 2: Zero Hunger</h2>
+                <div class="slide-content">
+                    <div class="slide-body">
+                        <p>Recipe Recommender contributes to achieving Zero Hunger by:</p>
+                        <ul>
+                            <li>Reducing food waste through better ingredient utilization</li>
+                            <li>Promoting diverse and nutritious meal options</li>
+                            <li>Educating users about cooking with available ingredients</li>
+                            <li>Supporting sustainable food consumption patterns</li>
+                        </ul>
+                        <img src="https://placehold.co/800x300/4CAF50/white?text=SDG+2+Zero+Hunger" alt="SDG 2" class="slide-img">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 10: Next Steps -->
+            <div class="slide">
+                <div class="slide-number">Slide 10 of 10</div>
+                <h2 class="slide-title">Next Steps & Future Enhancements</h2>
+                <div class="slide-content">
+                    <div class="slide-body">
+                        <ul>
+                            <li>User authentication and profiles</li>
+                            <li>Favorite recipes functionality</li>
+                            <li>Meal planning features</li>
+                            <li>Grocery list generation</li>
+                            <li>Multi-language support</li>
+                            <li>Dietary restriction filters</li>
+                            <li>Social sharing capabilities</li>
+                        </ul>
+                        <img src="https://placehold.co/800x300/FFC107/white?text=Future+Roadmap" alt="Next Steps" class="slide-img">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="navigation">
+            <button class="nav-btn" id="prev-btn">Previous</button>
+            <button class="nav-btn" id="next-btn">Next</button>
+        </div>
+        
+        <div class="slide-indicators" id="slide-indicators">
+            <!-- Indicators will be added by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const slides = document.querySelectorAll('.slide');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const progress = document.getElementById('progress');
+            const indicatorsContainer = document.getElementById('slide-indicators');
+            let currentSlide = 0;
+            
+            // Create indicators
+            slides.forEach((_, index) => {
+                const indicator = document.createElement('div');
+                indicator.classList.add('indicator');
+                if (index === 0) indicator.classList.add('active');
+                indicator.addEventListener('click', () => goToSlide(index));
+                indicatorsContainer.appendChild(indicator);
+            });
+            
+            const indicators = document.querySelectorAll('.indicator');
+            
+            // Update slides
+            function updateSlides() {
+                slides.forEach((slide, index) => {
+                    if (index === currentSlide) {
+                        slide.classList.add('active');
+                    } else {
+                        slide.classList.remove('active');
+                    }
+                });
+                
+                indicators.forEach((indicator, index) => {
+                    if (index === currentSlide) {
+                        indicator.classList.add('active');
+                    } else {
+                        indicator.classList.remove('active');
+                    }
+                });
+                
+                // Update progress bar
+                progress.style.width = `${(currentSlide / (slides.length - 1)) * 100}%`;
+                
+                // Update slide numbers
+                document.querySelectorAll('.slide-number').forEach((el, index) => {
+                    el.textContent = `Slide ${index + 1} of ${slides.length}`;
+                });
+            }
+            
+            // Go to specific slide
+            function goToSlide(n) {
+                currentSlide = n;
+                updateSlides();
+                document.getElementById('slides-container').scrollLeft = n * (document.querySelector('.slide').offsetWidth + 20);
+            }
+            
+            // Next slide
+            nextBtn.addEventListener('click', () => {
+                if (currentSlide < slides.length - 1) {
+                    goToSlide(currentSlide + 1);
+                }
+            });
+            
+            // Previous slide
+            prevBtn.addEventListener('click', () => {
+                if (currentSlide > 0) {
+                    goToSlide(currentSlide - 1);
+                }
+            });
+            
+            // Keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight') {
+                    nextBtn.click();
+                } else if (e.key === 'ArrowLeft') {
+                    prevBtn.click();
+                }
+            });
+            
+            // Initialize
+            updateSlides();
+        });
+    </script>
+</body>
+</html>
